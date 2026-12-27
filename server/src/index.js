@@ -1,9 +1,11 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import http from 'node:http';
 import authRouter from './auth.js';
 import matchesRouter from './routes/matches.js';
 import { seedDemoMatch, startSimulator } from './simulator.js';
+import { attachWebSocket } from './ws.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -23,9 +25,12 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'internal server error' });
 });
 
+const server = http.createServer(app);
+attachWebSocket(server);
+
 seedDemoMatch();
 if (process.env.SIMULATE !== 'off') startSimulator();
 
-app.listen(PORT, () => {
-  console.log(`Krikbuzz API listening on http://localhost:${PORT}`);
+server.listen(PORT, () => {
+  console.log(`Krikbuzz API + WebSocket listening on http://localhost:${PORT}`);
 });

@@ -119,8 +119,8 @@ export function simulateBall(matchId = DEMO_MATCH_ID) {
   const over = Math.floor(legalBefore / 6);
   const ballInOver = (legalBefore % 6) + 1;
 
-  // Rotate bowler at the first legal ball of each new over.
-  let bowlerId = match.bowler_id;
+  // Pick a bowler when none is set, and rotate at the first legal ball of each new over.
+  let bowlerId = match.bowler_id ?? nextBowler(match, over).id;
   if (legal && legalBefore % 6 === 0 && legalBefore > 0) {
     bowlerId = nextBowler(match, over).id;
   }
