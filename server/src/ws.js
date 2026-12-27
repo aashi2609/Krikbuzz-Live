@@ -44,16 +44,21 @@ export function attachWebSocket(server) {
           ws.send(JSON.stringify({ type: 'leaderboard', matchId: mid }));
         }
       };
+      const onChat = ({ matchId: mid, message }) => {
+        if (mid === matchId && ws.readyState === ws.OPEN) {
+          ws.send(JSON.stringify({ type: 'chat', message }));
+        }
+      };
       bus.on('ball', onBall);
       bus.on('leaderboard', onLeaderboard);
-      ws.on('close', () => {
+      bus.on('chat', onChat);
+      const cleanup = () => {
         bus.off('ball', onBall);
         bus.off('leaderboard', onLeaderboard);
-      });
-      ws.on('error', () => {
-        bus.off('ball', onBall);
-        bus.off('leaderboard', onLeaderboard);
-      });
+        bus.off('chat', onChat);
+      };
+      ws.on('close', cleanup);
+      ws.on('error', cleanup);
     });
   });
 

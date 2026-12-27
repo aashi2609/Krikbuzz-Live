@@ -4,6 +4,7 @@ import cors from 'cors';
 import http from 'node:http';
 import authRouter from './auth.js';
 import matchesRouter from './routes/matches.js';
+import chatRouter from './routes/chat.js';
 import { seedDemoMatch, startSimulator } from './simulator.js';
 import { attachWebSocket } from './ws.js';
 
@@ -19,6 +20,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/auth', authRouter);
 app.use('/api/matches', matchesRouter);
+app.use('/api/matches', chatRouter);
 
 app.use((err, req, res, next) => {
   console.error(err);
