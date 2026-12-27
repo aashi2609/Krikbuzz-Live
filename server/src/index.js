@@ -1,8 +1,9 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import authRouter, { authRequired, requireRole } from './auth.js';
-import db from './db.js';
+import authRouter from './auth.js';
+import matchesRouter from './routes/matches.js';
+import { seedDemoMatch, startSimulator } from './simulator.js';
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -15,21 +16,15 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRouter);
-
-// Placeholder until Phase 1 (simulator + match endpoints).
-app.get('/api/matches', (req, res) => {
-  res.json({ matches: db.prepare('SELECT * FROM matches').all() });
-});
-
-// Admin-only placeholder for the ball simulator (Phase 1).
-app.post('/api/matches/:id/simulate', authRequired, requireRole('admin'), (req, res) => {
-  res.status(501).json({ error: 'simulator not implemented yet' });
-});
+app.use('/api/matches', matchesRouter);
 
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({ error: 'internal server error' });
 });
+
+seedDemoMatch();
+if (process.env.SIMULATE !== 'off') startSimulator();
 
 app.listen(PORT, () => {
   console.log(`Krikbuzz API listening on http://localhost:${PORT}`);
