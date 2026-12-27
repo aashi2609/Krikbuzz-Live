@@ -2,6 +2,7 @@ import { Router } from 'express';
 import db from '../db.js';
 import { simulateBall } from '../simulator.js';
 import { authRequired, requireRole } from '../auth.js';
+import { createPrediction, leaderboard, myPredictions } from '../predictions.js';
 
 const router = Router();
 
@@ -44,6 +45,28 @@ router.post('/:id/simulate', authRequired, requireRole('admin'), (req, res) => {
   } catch (err) {
     res.status(404).json({ error: err.message });
   }
+});
+
+// Predictions (M4)
+router.post('/:id/predictions', authRequired, (req, res) => {
+  const { innings, over, bucket } = req.body || {};
+  const result = createPrediction({
+    matchId: req.params.id,
+    userId: req.user.id,
+    innings: Number(innings),
+    over: Number(over),
+    bucket,
+  });
+  if (!result.ok) return res.status(result.status).json({ error: result.error });
+  res.status(201).json({ prediction: result.prediction });
+});
+
+router.get('/:id/predictions/mine', authRequired, (req, res) => {
+  res.json({ predictions: myPredictions(req.params.id, req.user.id) });
+});
+
+router.get('/:id/leaderboard', (req, res) => {
+  res.json({ leaderboard: leaderboard(req.params.id) });
 });
 
 export default router;

@@ -39,9 +39,21 @@ export function attachWebSocket(server) {
           ws.send(ballMessage(ball));
         }
       };
+      const onLeaderboard = ({ matchId: mid }) => {
+        if (mid === matchId && ws.readyState === ws.OPEN) {
+          ws.send(JSON.stringify({ type: 'leaderboard', matchId: mid }));
+        }
+      };
       bus.on('ball', onBall);
-      ws.on('close', () => bus.off('ball', onBall));
-      ws.on('error', () => bus.off('ball', onBall));
+      bus.on('leaderboard', onLeaderboard);
+      ws.on('close', () => {
+        bus.off('ball', onBall);
+        bus.off('leaderboard', onLeaderboard);
+      });
+      ws.on('error', () => {
+        bus.off('ball', onBall);
+        bus.off('leaderboard', onLeaderboard);
+      });
     });
   });
 
